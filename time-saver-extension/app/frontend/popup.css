@@ -39,3 +39,13 @@
     border-left: 3px solid #e8eef8;
     padding-left: 6px;
 }
+
+/* test only: countdown to the next LLM analysis */
+#countdown {
+    font-size: 12px;
+    color: #315a91;
+    background: #e8eef8;
+    border-radius: 6px;
+    padding: 4px 8px;
+    margin: 8px 0;
+}

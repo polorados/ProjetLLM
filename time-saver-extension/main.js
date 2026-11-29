@@ -3,7 +3,7 @@ import { syncCatalog } from "./app/mini_catalog.ts"
 import { testLLM, runPeriodicAnalysis } from "./orchestration/llm.js";
 import { connect } from "./orchestration/api.js"
 
-const INTERVAL_TIME_MINUTES = 3;
+const INTERVAL_TIME_MINUTES = 1.5;
 const TEST_TOOLS = true;
 
 
@@ -19,8 +19,14 @@ async function main() {
     }
 
     await runPeriodicAnalysis();
-    // every 3 minutes 
-    setInterval(runPeriodicAnalysis, INTERVAL_TIME_MINUTES * 1000 * 60);
+    // every 1min30
+    const interval = INTERVAL_TIME_MINUTES * 1000 * 60;
+    // test only: tell the popup when the next analysis runs (countdown)
+    chrome.storage.local.set({ nextAnalysisAt: Date.now() + interval });
+    setInterval(() => {
+        chrome.storage.local.set({ nextAnalysisAt: Date.now() + interval });
+        runPeriodicAnalysis();
+    }, interval);
 }
 
 main();

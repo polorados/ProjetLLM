@@ -121,3 +121,21 @@ document.addEventListener("DOMContentLoaded", renderAll);
 chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && (changes.recommendations || changes.UIRecommendationList)) renderAll();
 });
+
+// ---- Test only: countdown to the next LLM analysis ----
+// main.js saves the time of the next analysis in storage as nextAnalysisAt
+async function updateCountdown() {
+    const el = document.getElementById("countdown");
+    const { nextAnalysisAt } = await chrome.storage.local.get("nextAnalysisAt");
+    if (!nextAnalysisAt) {
+        el.textContent = "Aucune analyse planifiée";
+        return;
+    }
+    const remaining = Math.max(0, Math.round((nextAnalysisAt - Date.now()) / 1000));
+    const min = Math.floor(remaining / 60);
+    const sec = String(remaining % 60).padStart(2, "0");
+    el.textContent = `Prochaine analyse dans ${min}:${sec}`;
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
