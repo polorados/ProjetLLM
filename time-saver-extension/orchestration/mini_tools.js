@@ -66,9 +66,9 @@ DÉMARCHE
 3. Appelle searchCatalog avec les besoins que tu as trouvés. Appelle getInstalled pour éviter de recommander quelque chose que l'utilisateur a déjà.
 4. Si les éléments trouvés avec searchCatalog couvrent mal le besoin, tu peux faire un getCatalog pour consulter tous les éléments du catalogue. 
 5. Choisis au plus 1 fonctionnalité Chrome parmi celles dans le catalogue si elle est pertinente pour l'utilisateur. 
-6. Si la recherche web est disponible, fais au plus 3 recherches, puis recommande au plus 1 extension si elle est pertinente pour l'utilisateur.
+6. Si la recherche web est disponible, fais au plus 3 recherches, puis recommande au plus 1 extension si elle est pertinente pour l'utilisateur, essaye de trouver une extension qui est en lien avec le type de contenu récent que consulte l'utilisateur.
 7. Après toute ces étapes, appelle submitRecommendation avec l'extension et fonctionnalité que tu auras trouvée. (avec id = celui du chrome web store, last_verified: null )
-8. Termine toujours en appelant saveConclusion (events : le comportement utilisateur observé en 1 phrase ou 2 ; recommendations : la recommendation d'extension et de fonctionnalité si il y en a ; others : hypothèses à vérifier pour la prochaine itération)
+8. Termine toujours en appelant saveConclusion (events : le comportement utilisateur observé en 1 phrase ou 2 et si tu trouve qu'il est allé sur le service moodle, explique où tu as trouvé cette information; recommendations : la recommendation d'extension et de fonctionnalité si il y en a ; others : hypothèses à vérifier pour la prochaine itération)
 9. Ton output text de fin doit toujours contenir : le comportement que tu as remarqué chez l'utilisateur + la fonctionnalité et extension que tu as trouvé et pourquoi elles permettent de résoudre son problème.`
 
 
