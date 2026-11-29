@@ -45,16 +45,17 @@ export interface CatalogEntry {
 export interface CatalogData {
     entries: CatalogEntry[];
 }
-export interface ReshapedRecommendation {
-    id: string;
-    name: string;
-    needs: Need[];
-    summary: string;
-    url: string;
-    shortcut?: string;
+
+
+// ---------------- PRETTY RECOMMENDATIONS
+export interface UIRecommendation {
+  behaviourPhrase: string,
+  needPhrase: string,
+  recommendationPhrases: {phrase: string, details: string},
+  urlForHelp: string
 }
-export interface ReshapedRecommendations {
-    recommendations: ReshapedRecommendation[];
+export interface UIRecommendationList {
+  uirecommendations: UIRecommendation[]
 }
 
 
@@ -76,16 +77,6 @@ export interface Conclusion {
   others: string | null
 }
 
-// ---------------- PRETTY RECOMMENDATIONS
-export interface UIRecommendation {
-  behaviourPhrase: string,
-  needPhrase: string,
-  recommendationPhrases: {phrase: string, details: string},
-  urlForHelp: string
-}
-export interface UIRecommendationList {
-  uirecommendations: UIRecommendation[]
-}
 
 // ---------------- SUCCESS
 export interface Success {

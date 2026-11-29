@@ -1,4 +1,4 @@
-import type { Need, CatalogEntry, InstalledExtension, CatalogData, InstalledExtensionList, ReshapedRecommendations, UIRecommendationList, Success } from "./types";
+import type { Need, CatalogEntry, InstalledExtension, CatalogData, InstalledExtensionList, UIRecommendationList, Success } from "./types";
 
 // catalog.js: sync a remote catalog and look up recommendations for ONE need.
 export const CATALOG_URL = 'https://polorados.github.io/catalogue-extension/catalog.json';

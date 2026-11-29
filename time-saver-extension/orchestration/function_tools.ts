@@ -9,7 +9,6 @@ import type {
     Conclusion,
     CatalogData,
     InstalledExtensionList,
-    ReshapedRecommendations,
     UIRecommendationList,
     Success,
 } from "../app/types";

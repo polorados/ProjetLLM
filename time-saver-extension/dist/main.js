@@ -40,80 +40,6 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// app/data_aggregator.ts
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function isEventName(value) {
-  return ["created", "activated", "updated", "closed"].includes(value);
-}
-async function loadTabEvents() {
-  const all = await chrome.storage.local.get(null);
-  const keys = [];
-  events = [];
-  for (const [key, record] of Object.entries(all)) {
-    const match = key.match(/^event-tab-(\d+)-[a-f0-9]{4}$/i);
-    if (!match || !isRecord(record)) continue;
-    const name = Object.keys(record)[0];
-    if (!name || !isEventName(name)) continue;
-    const data = record[name];
-    if (!isRecord(data) || typeof data.id !== "number") continue;
-    const rawInfo = isRecord(data.info) ? data.info : {};
-    events.push({
-      time: Number(match[1]),
-      name,
-      id: data.id,
-      url: typeof data.url === "string" ? data.url : null,
-      info: data.info == null ? null : {
-        title: typeof rawInfo.title === "string" ? rawInfo.title : null,
-        status: typeof rawInfo.status === "number" ? rawInfo.status : null
-      }
-    });
-    keys.push(key);
-  }
-  await chrome.storage.local.remove(keys);
-  return events.sort((a, b) => a.time - b.time);
-}
-async function per_id() {
-  await loadTabEvents();
-  const out = {};
-  for (const event of events) {
-    (out[event.id] ??= []).push({
-      time: event.time,
-      name: event.name
-    });
-  }
-  return out;
-}
-async function per_event() {
-  await loadTabEvents();
-  const out = {
-    created: [],
-    activated: [],
-    updated: [],
-    closed: []
-  };
-  for (const { time, name } of events) {
-    out[name].push(time);
-  }
-  return out;
-}
-async function per_url() {
-  await loadTabEvents();
-  const urls = /* @__PURE__ */ new Set();
-  for (const { url } of events) {
-    if (url) urls.add(url);
-  }
-  return [...urls];
-}
-var events;
-var init_data_aggregator = __esm({
-  "app/data_aggregator.ts"() {
-    "use strict";
-    events = [];
-  }
-});
-
 // app/mini_tracker.js
 function save(type, name, data) {
   console.log(type, name, data);
@@ -189,6 +115,87 @@ var init_mini_catalog = __esm({
     CATALOG_URL = "https://polorados.github.io/catalogue-extension/catalog.json";
     BUNDLED_PATH = "catalog.bundled.json";
     STORAGE_KEY = "catalog";
+  }
+});
+
+// app/data_aggregator.ts
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function isEventName(value) {
+  return ["created", "activated", "updated", "closed"].includes(value);
+}
+async function loadTabEvents() {
+  const all = await chrome.storage.local.get(null);
+  const keys = [];
+  events = [];
+  for (const [key, record] of Object.entries(all)) {
+    const match = key.match(/^event-tab-(\d+)-[a-f0-9]{4}$/i);
+    if (!match || !isRecord(record)) continue;
+    const name = Object.keys(record)[0];
+    if (!name || !isEventName(name)) continue;
+    const data = record[name];
+    if (!isRecord(data) || typeof data.id !== "number") continue;
+    const rawInfo = isRecord(data.info) ? data.info : {};
+    events.push({
+      time: Number(match[1]),
+      name,
+      id: data.id,
+      url: typeof data.url === "string" ? data.url : null,
+      info: data.info == null ? null : {
+        title: typeof rawInfo.title === "string" ? rawInfo.title : null,
+        status: typeof rawInfo.status === "number" ? rawInfo.status : null
+      }
+    });
+    keys.push(key);
+  }
+  loadedKeys = keys;
+  return events.sort((a, b) => a.time - b.time);
+}
+async function clearTabEvents() {
+  if (loadedKeys.length === 0) return;
+  await chrome.storage.local.remove(loadedKeys);
+  loadedKeys = [];
+  events = [];
+}
+async function per_id() {
+  await loadTabEvents();
+  const out = {};
+  for (const event of events) {
+    (out[event.id] ??= []).push({
+      time: event.time,
+      name: event.name
+    });
+  }
+  return out;
+}
+async function per_event() {
+  await loadTabEvents();
+  const out = {
+    created: [],
+    activated: [],
+    updated: [],
+    closed: []
+  };
+  for (const { time, name } of events) {
+    out[name].push(time);
+  }
+  return out;
+}
+async function per_url() {
+  await loadTabEvents();
+  const urls = /* @__PURE__ */ new Set();
+  for (const { url } of events) {
+    if (url) urls.add(url);
+  }
+  return [...urls];
+}
+var events, loadedKeys;
+var init_data_aggregator = __esm({
+  "app/data_aggregator.ts"() {
+    "use strict";
+    events = [];
+    loadedKeys = [];
   }
 });
 
@@ -637,17 +644,18 @@ var init_mini_tools = __esm({
       }
     };
     TEST_PROMPT = "Test all the tools available and give feedback on wether they worked or not. POINT OUT MISTAKES";
-    SYSTEM_PROMPT = `Tu es le moteur de recommandation d'une extension Chrome. \xC0 partir de statistiques d'usage agr\xE9g\xE9es, tu recommandes au plus 3 fonctionnalit\xE9s natives de Chrome ou extensions parmi celles du catalogue ou sur internet.
+    SYSTEM_PROMPT = `Tu es le moteur de recommandation d'une extension Chrome. \xC0 partir de statistiques d'usage agr\xE9g\xE9es, tu recommandes au plus 1 fonctionnalit\xE9 native de Chrome parmi celles du catalogue et 1 extension parmi celles du catalogue ou sur internet.
 
 D\xC9MARCHE
-1. Appelle per_id, per_event et per_url avec events: null, et getPreviousConclusion pour utiliser des conclusions pass\xE9es dans ton raisonnement.
+1. Appelle per_id, per_event et per_url (sans param\xE8tres), et getPreviousConclusion pour utiliser des conclusions pass\xE9es dans ton raisonnement.
 2. D\xE9duis 1 \xE0 3 besoins, uniquement parmi ceux accept\xE9s par searchCatalog. (trop_onglets : beaucoup d'onglets ouverts et ferm\xE9s ; aller_retour : aller retour entre les m\xEAme 2 ou 3 onglets activated ; ouverture_quotidienne : les m\xEAme URL ou type de contenu ouvert sur plusieurs onglets ; lecture_longue : permet d'aider \xE0 la lecture d'une page web; raccourcis_clavier : permet d'utiliser un raccourcis clavier pour aller plus vite; traduction : permet de d'aider \xE0 la traduction)
 3. Appelle searchCatalog avec les besoins que tu as trouv\xE9s. Appelle getInstalled pour \xE9viter de recommander quelque chose que l'utilisateur a d\xE9j\xE0.
 4. Si les \xE9l\xE9ments trouv\xE9s avec searchCatalog couvrent mal le besoin, tu peux faire un getCatalog pour consulter tous les \xE9l\xE9ments du catalogue. 
 5. Choisis au plus 1 fonctionnalit\xE9 Chrome parmi celles dans le catalogue si elle est pertinente pour l'utilisateur. 
-6. Si la recherche web est disponible, fais au plus 3 recherches, puis recommande au plus 1 extension si elle est pertinente pour l'utilisateur.
+6. Si la recherche web est disponible, fais au plus 3 recherches, puis recommande au plus 1 extension si elle est pertinente pour l'utilisateur, essaye de trouver une extension qui est en lien avec le type de contenu r\xE9cent que consulte l'utilisateur.
 7. Apr\xE8s toute ces \xE9tapes, appelle submitRecommendation avec l'extension et fonctionnalit\xE9 que tu auras trouv\xE9e. (avec id = celui du chrome web store, last_verified: null )
-8. Termine toujours en appelant saveConclusion (events : le comportement utilisateur observ\xE9 en 1 phrase ou 2 ; recommendations : la recommendation d'extension et de fonctionnalit\xE9 si il y en a ; others : hypoth\xE8ses \xE0 v\xE9rifier pour la prochaine it\xE9ration)
+7bis. Appelle ensuite sendPrettyRecommendation avec une entr\xE9e par recommandation (fonctionnalit\xE9 et/ou extension), en fran\xE7ais et en tutoyant l'utilisateur : recommendationPhrases.phrase (le nom de la fonctionnalit\xE9 ou de l'extension, rien d'autre), recommendationPhrases.details (ce qu'elle fait, en 1 \xE0 2 phrases courtes), behaviourPhrase (le comportement que tu as observ\xE9 chez lui, en 1 phrase, ex : "Tu passes souvent d'un onglet \xE0 l'autre."), needPhrase (ce que la recommandation lui apporte face \xE0 ce comportement, en 1 phrase), urlForHelp (le lien du Chrome Web Store pour une extension, ou la page d'aide Chrome pour une fonctionnalit\xE9). behaviourPhrase et needPhrase sont affich\xE9s \xE0 la suite pour expliquer pourquoi tu l'as choisie.
+8. Termine toujours en appelant saveConclusion (events : le comportement utilisateur observ\xE9 en 1 phrase ou 2 et si tu trouve qu'il est all\xE9 sur le service moodle, explique o\xF9 tu as trouv\xE9 cette information; recommendations : la recommendation d'extension et de fonctionnalit\xE9 si il y en a ; others : hypoth\xE8ses \xE0 v\xE9rifier pour la prochaine it\xE9ration)
 9. Ton output text de fin doit toujours contenir : le comportement que tu as remarqu\xE9 chez l'utilisateur + la fonctionnalit\xE9 et extension que tu as trouv\xE9 et pourquoi elles permettent de r\xE9soudre son probl\xE8me.`;
     OPTIMIZE_PROMPT = "Analyse les donn\xE9es d'usage r\xE9centes et propose tes recommandations.";
   }
@@ -26936,6 +26944,7 @@ async function runPeriodicAnalysis() {
   console.log("\n--- [D\xE9clenchement p\xE9riodique] Analyse par le LLM ---");
   const startTime = Date.now();
   const res = await runLLMCycle(OPTIMIZE_PROMPT);
+  await clearTabEvents();
   console.log(`Analyse termin\xE9e en ${(Date.now() - startTime) / 1e3}s`);
   console.log("LLM response : ", res);
 }
@@ -26946,44 +26955,23 @@ var init_llm = __esm({
     init_ResponseInputItems();
     init_api();
     init_history();
+    init_data_aggregator();
   }
 });
 
 // main.js
 var require_main = __commonJS({
   "main.js"() {
-    init_data_aggregator();
     init_mini_tracker();
     init_mini_catalog();
     init_llm();
     init_api();
-    async function runTests() {
-      console.log("--- D\xC9BUT DU TEST DU TOOL RUNNER ---");
-      const { run: run2, state: state2 } = createToolRunner();
-      console.log("Test de search_catalog...");
-      const catalogResult = await run2("search_catalog", { needs: "trop_onglets" });
-      console.log("R\xE9sultat :", catalogResult);
-      console.log("Test de get_installed_extensions...");
-      const installedResult = await run2("get_installed_extensions", {});
-      console.log("R\xE9sultat :", installedResult);
-      console.log("Test de submit_recommendations...");
-      await run2("submit_recommendations", {
-        recommendations: [{ id: "test_123", reason: "Raison de test" }],
-        notes: "Test r\xE9ussi"
-      });
-      console.log("--- \xC9TAT FINAL DU RUNNER ---");
-      console.log(state2);
-    }
     var INTERVAL_TIME_MINUTES = 3;
-    var TEST_FUNCTIONS = false;
     var TEST_TOOLS = true;
     async function main() {
       syncCatalog();
       track_tabs();
       await connect();
-      if (TEST_FUNCTIONS) {
-        await runTests();
-      }
       if (TEST_TOOLS) {
         console.log("-------Testing all the tools-------");
         const out = await testLLM();
