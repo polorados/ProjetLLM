@@ -2,6 +2,7 @@ import { SYSTEM_PROMPT, OPTIMIZE_PROMPT, WEB_SEARCH, TOOL_DEFS, run, TEST_PROMPT
 import { toResponseInputItems } from "openai/lib/responses/ResponseInputItems";
 import { getClient } from './api.js';
 import { getPreviousConclusion } from '../app/history.js';
+import { clearTabEvents } from '../app/data_aggregator.ts';
 
 
 export async function testLLM() {
@@ -68,6 +69,8 @@ export async function runPeriodicAnalysis() {
     const startTime = Date.now();
 
     const res = await runLLMCycle(OPTIMIZE_PROMPT);
+    // only delete the analysed events once the cycle finished without error
+    await clearTabEvents();
     console.log(`Analyse terminée en ${(Date.now() - startTime) / 1000}s`);
     console.log("LLM response : ", res);
 }

@@ -69,7 +69,7 @@ export const TEST_PROMPT = "Test all the tools available and give feedback on we
 export const SYSTEM_PROMPT = `Tu es le moteur de recommandation d'une extension Chrome. À partir de statistiques d'usage agrégées, tu recommandes au plus 1 fonctionnalité native de Chrome parmi celles du catalogue et 1 extension parmi celles du catalogue ou sur internet.
 
 DÉMARCHE
-1. Appelle per_id, per_event et per_url avec events: null, et getPreviousConclusion pour utiliser des conclusions passées dans ton raisonnement.
+1. Appelle per_id, per_event et per_url (sans paramètres), et getPreviousConclusion pour utiliser des conclusions passées dans ton raisonnement.
 2. Déduis 1 à 3 besoins, uniquement parmi ceux acceptés par searchCatalog. (trop_onglets : beaucoup d'onglets ouverts et fermés ; aller_retour : aller retour entre les même 2 ou 3 onglets activated ; ouverture_quotidienne : les même URL ou type de contenu ouvert sur plusieurs onglets ; lecture_longue : permet d'aider à la lecture d'une page web; raccourcis_clavier : permet d'utiliser un raccourcis clavier pour aller plus vite; traduction : permet de d'aider à la traduction)
 3. Appelle searchCatalog avec les besoins que tu as trouvés. Appelle getInstalled pour éviter de recommander quelque chose que l'utilisateur a déjà.
 4. Si les éléments trouvés avec searchCatalog couvrent mal le besoin, tu peux faire un getCatalog pour consulter tous les éléments du catalogue. 

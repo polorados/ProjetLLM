@@ -27,6 +27,8 @@ export function getUser(id:string, name:string) {
     }
  }  */ 
 let events: TabEvent[] = [];
+// storage keys of the events returned by the last loadTabEvents() call
+let loadedKeys: string[] = [];
 
 export async function loadTabEvents(): Promise<TabEvent[]> {
     const all = await chrome.storage.local.get(null);
@@ -61,9 +63,20 @@ export async function loadTabEvents(): Promise<TabEvent[]> {
         keys.push(key);
     }
 
-    await chrome.storage.local.remove(keys);
+    // Do not delete here: per_id, per_event and per_url all read the same events
+    // during one analysis. Call clearTabEvents() once the analysis is done.
+    loadedKeys = keys;
 
     return events.sort((a, b) => a.time - b.time);
+}
+
+/* Remove the events that were analysed (the ones read by the last loadTabEvents()).
+   Events recorded after that read are kept for the next analysis. */
+export async function clearTabEvents(): Promise<void> {
+    if (loadedKeys.length === 0) return;
+    await chrome.storage.local.remove(loadedKeys);
+    loadedKeys = [];
+    events = [];
 }
 
 
