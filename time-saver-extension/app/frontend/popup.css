@@ -12,3 +12,30 @@
     border-radius: 10px;
     font-size: 11px;
 }
+.recommendation {
+    border: 1px solid #dde3ec;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.recommendation h2 {
+    font-size: 14px;
+    margin: 6px 0;
+}
+
+.recommendation p {
+    font-size: 12px;
+    margin: 4px 0;
+}
+
+.recommendation a {
+    font-size: 12px;
+}
+
+.reason {
+    color: #555;
+    font-style: italic;
+    border-left: 3px solid #e8eef8;
+    padding-left: 6px;
+}

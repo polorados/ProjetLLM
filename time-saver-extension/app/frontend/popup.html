@@ -8,6 +8,7 @@
     input { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
     #status { font-size: 12px; color: green; margin-top: 6px; }
   </style>
+  <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <label for="apiKey">API key</label>
@@ -15,8 +16,8 @@
   <button id="save">Save</button>
   <div id="status"></div>
   <ul id="features"></ul>
-  <script src="popup.js"></script>
   <h3>Recommendations</h3>
-  <pre id="recommendations">Loading...</pre>
+  <div id="recommendations">Loading...</div>
+  <script src="popup.js"></script>
 </body>
 </html>

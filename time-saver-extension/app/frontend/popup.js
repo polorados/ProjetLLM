@@ -67,9 +67,57 @@ async function render() {
     });
 }
 
+// sendPrettyRecommendation stores { UIRecommendationList: { uirecommendations: [...] } }.
+// Returns false when there is nothing to show, so the raw render stays as a fallback.
+async function renderPretty() {
+    const { UIRecommendationList } =
+        await chrome.storage.local.get("UIRecommendationList");
+    const list = UIRecommendationList?.uirecommendations ?? [];
+    if (list.length === 0) return false;
+
+    const container = document.getElementById("recommendations");
+    container.innerHTML = "";
+
+    for (const r of list) {
+        const card = document.createElement("div");
+        card.className = "recommendation";
+
+        // Fields come from the existing sendPrettyRecommendation schema (tools.json):
+        // phrase = name, details = description, behaviourPhrase + needPhrase = why it was chosen
+        const title = document.createElement("h2");
+        title.textContent = r.recommendationPhrases?.phrase ?? "";
+
+        const description = document.createElement("p");
+        description.textContent = r.recommendationPhrases?.details ?? "";
+
+        const reason = document.createElement("p");
+        reason.className = "reason";
+        const why = [r.behaviourPhrase, r.needPhrase].filter(Boolean).join(" ");
+        reason.textContent = `Pourquoi ? ${why}`;
+
+        card.append(title, description, reason);
+
+        if (r.urlForHelp) {
+            const link = document.createElement("a");
+            link.href = r.urlForHelp;
+            link.textContent = "En savoir plus";
+            link.target = "_blank";
+            card.appendChild(link);
+        }
+
+        container.appendChild(card);
+    }
+    return true;
+}
+
+// Prefer the pretty recommendations, fall back to the raw catalog entries
+async function renderAll() {
+    if (!(await renderPretty())) await render();
+}
+
 // Render when the popup opens, then again whenever new recommendations are saved
-document.addEventListener("DOMContentLoaded", render);
+document.addEventListener("DOMContentLoaded", renderAll);
 
 chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.recommendations) render();
+    if (area === "local" && (changes.recommendations || changes.UIRecommendationList)) renderAll();
 });
