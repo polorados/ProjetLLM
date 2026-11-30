@@ -26,8 +26,6 @@ const impls = {
         await functionTools.getPreviousConclusion(),
 
     // output to backend or UI
-    submitRecommendation: async ({ recommendations } = {}) =>
-        await functionTools.submitRecommendation({ recommendations }),
     sendPrettyRecommendation: async ({ uirecommendationlist } = {}) =>
         await functionTools.sendPrettyRecommendation({ uirecommendationlist })
 };

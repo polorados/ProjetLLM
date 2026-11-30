@@ -88,22 +88,6 @@ async function getInstalled() {
   };
   return out;
 }
-async function submitRecommendation(submission) {
-  const recommendations = {
-    recommendations: submission.entries.map(
-      ({ id, name, needs, summary, url, shortcut }) => ({
-        id,
-        name,
-        needs,
-        summary,
-        url,
-        ...shortcut !== null && { shortcut }
-      })
-    )
-  };
-  await chrome.storage.local.set({ recommendations });
-  return { success: true, details: JSON.stringify(recommendations) };
-}
 async function sendPrettyRecommendation(uirecommendationlist) {
   await chrome.storage.local.set({ UIRecommendationList: uirecommendationlist });
   return { success: true, details: JSON.stringify(uirecommendationlist) };
@@ -144,7 +128,7 @@ async function loadTabEvents() {
       url: typeof data.url === "string" ? data.url : null,
       info: data.info == null ? null : {
         title: typeof rawInfo.title === "string" ? rawInfo.title : null,
-        status: typeof rawInfo.status === "number" ? rawInfo.status : null
+        status: typeof rawInfo.status === "string" ? rawInfo.status : null
       }
     });
     keys.push(key);
@@ -262,10 +246,6 @@ var init_function_tools = __esm({
       /** Gets the previous conclusion. */
       getPreviousConclusion = async () => ({
         result: await getPreviousConclusion()
-      });
-      /** Submits recommendations to the backend logic. */
-      submitRecommendation = async (params) => ({
-        result: await submitRecommendation(params.recommendations)
       });
       /** Sends recommendations formatted for the UI. */
       sendPrettyRecommendation = async (params) => ({
@@ -630,7 +610,6 @@ var init_mini_tools = __esm({
       saveConclusion: async ({ events: events2, recommendations, others } = {}) => await functionTools.saveConclusion({ events: events2, recommendations, others }),
       getPreviousConclusion: async () => await functionTools.getPreviousConclusion(),
       // output to backend or UI
-      submitRecommendation: async ({ recommendations } = {}) => await functionTools.submitRecommendation({ recommendations }),
       sendPrettyRecommendation: async ({ uirecommendationlist } = {}) => await functionTools.sendPrettyRecommendation({ uirecommendationlist })
     };
     WEB_SEARCH = {
@@ -652,10 +631,10 @@ D\xC9MARCHE
 3. Appelle searchCatalog avec les besoins que tu as trouv\xE9s. Appelle getInstalled pour \xE9viter de recommander quelque chose que l'utilisateur a d\xE9j\xE0.
 4. Si les \xE9l\xE9ments trouv\xE9s avec searchCatalog couvrent mal le besoin, tu peux faire un getCatalog pour consulter tous les \xE9l\xE9ments du catalogue. 
 5. Choisis au plus 1 fonctionnalit\xE9 Chrome parmi celles dans le catalogue si elle est pertinente pour l'utilisateur. 
-6. Si la recherche web est disponible, fais au plus 3 recherches, puis recommande au plus 1 extension si elle est pertinente pour l'utilisateur, essaye de trouver une extension qui est en lien avec le type de contenu r\xE9cent que consulte l'utilisateur.
+6. Si la recherche web est disponible, fais au plus 3 recherches, puis recommande au plus 1 extension si elle est pertinente pour l'utilisateur, essaye de trouver une extension qui est en lien avec le type de contenu r\xE9cent que consulte l'utilisateur, pas besoin d'attendre que ce soit un comportement quotidien.
 7. Apr\xE8s toute ces \xE9tapes, appelle submitRecommendation avec l'extension et fonctionnalit\xE9 que tu auras trouv\xE9e. (avec id = celui du chrome web store, last_verified: null )
 7bis. Appelle ensuite sendPrettyRecommendation avec une entr\xE9e par recommandation (fonctionnalit\xE9 et/ou extension), en fran\xE7ais et en tutoyant l'utilisateur : recommendationPhrases.phrase (le nom de la fonctionnalit\xE9 ou de l'extension, rien d'autre), recommendationPhrases.details (ce qu'elle fait, en 1 \xE0 2 phrases courtes), behaviourPhrase (le comportement que tu as observ\xE9 chez lui, en 1 phrase, ex : "Tu passes souvent d'un onglet \xE0 l'autre."), needPhrase (ce que la recommandation lui apporte face \xE0 ce comportement, en 1 phrase), urlForHelp (le lien du Chrome Web Store pour une extension, ou la page d'aide Chrome pour une fonctionnalit\xE9). behaviourPhrase et needPhrase sont affich\xE9s \xE0 la suite pour expliquer pourquoi tu l'as choisie.
-8. Termine toujours en appelant saveConclusion (events : le comportement utilisateur observ\xE9 en 1 phrase ou 2 et si tu trouve qu'il est all\xE9 sur le service moodle, explique o\xF9 tu as trouv\xE9 cette information; recommendations : la recommendation d'extension et de fonctionnalit\xE9 si il y en a ; others : hypoth\xE8ses \xE0 v\xE9rifier pour la prochaine it\xE9ration)
+8. Termine toujours en appelant saveConclusion (events : le comportement utilisateur observ\xE9 en 1 phrase ou 2 ; recommendations : la recommendation d'extension et de fonctionnalit\xE9 si il y en a ; others : hypoth\xE8ses \xE0 v\xE9rifier pour la prochaine it\xE9ration)
 9. Ton output text de fin doit toujours contenir : le comportement que tu as remarqu\xE9 chez l'utilisateur + la fonctionnalit\xE9 et extension que tu as trouv\xE9 et pourquoi elles permettent de r\xE9soudre son probl\xE8me.`;
     OPTIMIZE_PROMPT = "Analyse les donn\xE9es d'usage r\xE9centes et propose tes recommandations.";
   }
@@ -26966,7 +26945,7 @@ var require_main = __commonJS({
     init_mini_catalog();
     init_llm();
     init_api();
-    var INTERVAL_TIME_MINUTES = 3;
+    var INTERVAL_TIME_MINUTES = 1.5;
     var TEST_TOOLS = true;
     async function main() {
       syncCatalog();
@@ -26978,7 +26957,12 @@ var require_main = __commonJS({
         console.log("--------", out.text, "---------");
       }
       await runPeriodicAnalysis();
-      setInterval(runPeriodicAnalysis, INTERVAL_TIME_MINUTES * 1e3 * 60);
+      const interval = INTERVAL_TIME_MINUTES * 1e3 * 60;
+      chrome.storage.local.set({ nextAnalysisAt: Date.now() + interval });
+      setInterval(() => {
+        chrome.storage.local.set({ nextAnalysisAt: Date.now() + interval });
+        runPeriodicAnalysis();
+      }, interval);
     }
     main();
   }

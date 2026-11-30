@@ -1,5 +1,5 @@
 import { per_id, per_url, per_event } from "../app/data_aggregator";
-import { searchCatalog, getInstalled, getCatalog, submitRecommendation, sendPrettyRecommendation } from "../app/mini_catalog";
+import { searchCatalog, getInstalled, getCatalog, sendPrettyRecommendation } from "../app/mini_catalog";
 import type {
     TabEvent,
     Need,
@@ -61,12 +61,6 @@ export class Function_Tools {
     });
 
 
-    /** Submits recommendations to the backend logic. */
-    submitRecommendation = async (
-        params: { recommendations: CatalogData }
-    ): Promise<{ result: Success }> => ({
-        result: await submitRecommendation(params.recommendations)
-    });
     /** Sends recommendations formatted for the UI. */
     sendPrettyRecommendation = async (
         params: { uirecommendationlist: UIRecommendationList }

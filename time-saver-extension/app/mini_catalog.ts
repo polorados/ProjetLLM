@@ -53,24 +53,24 @@ export async function getInstalled(): Promise<InstalledExtensionList> {
 }
 
 
-export async function submitRecommendation(
-    submission: CatalogData
-): Promise<Success> {
-    const recommendations = {
-        recommendations: submission.entries.map(
-            ({ id, name, needs, summary, url, shortcut }) => ({
-                id,
-                name,
-                needs,
-                summary,
-                url,
-                ...(shortcut !== null && { shortcut })
-            })
-        )
-    };
-    await chrome.storage.local.set({ recommendations: recommendations });
-    return { success: true, details: JSON.stringify(recommendations) };
-}
+// export async function submitRecommendation(
+//     submission: CatalogData
+// ): Promise<Success> {
+//     const recommendations = {
+//         recommendations: submission.entries.map(
+//             ({ id, name, needs, summary, url, shortcut }) => ({
+//                 id,
+//                 name,
+//                 needs,
+//                 summary,
+//                 url,
+//                 ...(shortcut !== null && { shortcut })
+//             })
+//         )
+//     };
+//     await chrome.storage.local.set({ recommendations: recommendations });
+//     return { success: true, details: JSON.stringify(recommendations) };
+// }
 
 export async function sendPrettyRecommendation(
   uirecommendationlist:UIRecommendationList
