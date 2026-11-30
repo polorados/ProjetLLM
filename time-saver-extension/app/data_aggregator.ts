@@ -56,7 +56,7 @@ export async function loadTabEvents(): Promise<TabEvent[]> {
             url: typeof data.url === "string" ? data.url : null,
             info: data.info == null ? null : {
                 title: typeof rawInfo.title === "string" ? rawInfo.title : null,
-                status: typeof rawInfo.status === "number" ? rawInfo.status : null,
+                status: typeof rawInfo.status === "string" ? rawInfo.status : null,
             },
         });
 

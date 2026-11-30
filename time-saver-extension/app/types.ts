@@ -11,7 +11,7 @@ export interface TabEvent {
     url: string | null;
     info: {
         title: string | null;
-        status: number | null;
+        status: string | null;
     } | null;
 }
 export interface AggregatedIdEvent {
